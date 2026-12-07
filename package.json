@@ -21,17 +21,17 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
-    "@remotion/bundler": "4.0.547",
-    "@remotion/renderer": "4.0.547",
+    "@remotion/bundler": "4.0.548",
+    "@remotion/renderer": "4.0.548",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "remotion": "4.0.547"
+    "remotion": "4.0.548"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@types/node": "24.19.4",
     "@types/react": "19.3.3",
-    "playwright": "1.65.1",
+    "playwright": "1.65.2",
     "release-kit": "github:n8watkins/release-kit#v2.12.1",
     "typescript": "7.0.2"
   },
