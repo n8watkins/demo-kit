@@ -2,3 +2,5 @@ node_modules/
 takes/
 *.tmp.*
 .encode-*
+fixtures/app-tour/serve/pulse/
+fixtures/app-tour/serve/traybay/

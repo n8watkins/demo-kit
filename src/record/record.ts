@@ -96,6 +96,7 @@ export async function record(file: string, opts: RecordOptions): Promise<RecordR
       scale,
       duration: result.duration,
       displayWidth: sb.displayWidth ?? 640,
+      base: sb.base,
       accent: sb.accent ?? '#4f46e5',
       frames: result.frames,
       events: result.events,
