@@ -37,6 +37,7 @@ export default appTour({
   fallbackHeight: 400,
   viewport: { width: 1000, height: 625 },
   base: [1.2, 1.2],
+  wideList: true,
   items: [
     { id: 'hub', title: 'One hub', detail: 'Your local apps together, each still running on its own' },
     { id: 'panel', title: 'Cost per app', detail: 'Memory and CPU for each app, not the whole PC' },
@@ -44,6 +45,6 @@ export default appTour({
     { id: 'history', title: 'Resource history', detail: 'How an app used memory and CPU over time' },
     { id: 'warning', title: 'A memory warning', detail: 'An app over its memory limit is flagged' },
     { id: 'trouble', title: 'An app that failed', detail: 'Its status report says what went wrong' },
-    { id: 'update', title: 'Updates itself', detail: 'Nothing installs without a click' },
+    { id: 'update', title: 'Updates itself', detail: 'Installs at the next start, never while running; or Ask me, or Off' },
   ],
 })

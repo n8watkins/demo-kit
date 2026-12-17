@@ -29,6 +29,8 @@ export interface AppTour {
   fallbackHeight: number
   /** The recording's CSS viewport (default 1280x800); a window taller than the 2:1 band of the card needs a larger one. */
   viewport?: { width: number; height: number }
+  /** Gives the list 52% of the page instead of 44%, for a long line in it (Traybay's update policy). */
+  wideList?: boolean
   /** The wide shot's zoom range (storyboard `base`). */
   base?: [number, number]
   /** The scenes in the order they are pressed; the first is the one the window opens on, and the last returns to it, so the loop is seamless. */
@@ -67,6 +69,7 @@ export function appTour(t: AppTour): Storyboard {
           height: pack.canvas.height,
           look: 'dark',
           items: t.items,
+          wideList: t.wideList,
           f: (t.viewport?.width ?? 1280) / 1280,
         },
       )

@@ -92,6 +92,8 @@
       }
       const show = (id) => buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === id)))
       window.__scene = (id) => { window.__demo.set_scene(id); show(id) }
+      // A tour with a long line in its list gives the list more of the page.
+      if (tour.wideList) { list.style.left = '45.5%'; list.style.width = '52%' }
       list.addEventListener('click', (e) => {
         const b = e.target.closest('button')
         if (b) window.__scene(b.dataset.scene)
