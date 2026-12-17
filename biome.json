@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
-    "includes": ["**", "!takes", "!node_modules", "!usage.jsonl", "!**/*.md"]
+    "includes": ["**", "!takes", "!node_modules", "!usage.jsonl", "!fixtures/app-tour/serve", "!**/*.md"]
   },
   "formatter": {
     "enabled": true,

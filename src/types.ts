@@ -90,6 +90,8 @@ export interface TakeLog {
   duration: number
   /** Where the desktop cut is shown, in px (a homepage card, a store listing). */
   displayWidth: number
+  /** The desktop cut's wide-framing zoom range, when the storyboard overrides the profile's (a tall window in a short frame). */
+  base?: [number, number]
   accent: string
   frames: FrameRef[]
   events: TakeEvent[]
