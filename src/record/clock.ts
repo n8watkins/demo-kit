@@ -24,6 +24,9 @@ export async function installSteppedClock(page: Page): Promise<void> {
     let nextId = 1
     const jobs = new Map<number, { at: number; every?: number; run: () => void }>()
 
+    // Half a frame of slack: rounding must never put the next frame at the current instant, which would never end.
+    const nextFrame = () => (Math.floor(now / FRAME + 0.5) + 1) * FRAME
+
     const add = (at: number, run: () => void, every?: number) => {
       const id = nextId++
       jobs.set(id, { at, run, every })
@@ -58,7 +61,7 @@ export async function installSteppedClock(page: Page): Promise<void> {
     window.setInterval = timer(true) as unknown as typeof window.setInterval
     window.clearTimeout = cancel as typeof window.clearTimeout
     window.clearInterval = cancel as typeof window.clearInterval
-    window.requestAnimationFrame = (fn) => add((Math.floor(now / FRAME) + 1) * FRAME, () => fn(now))
+    window.requestAnimationFrame = (fn) => add(nextFrame(), () => fn(now))
     window.cancelAnimationFrame = cancel
     performance.now = () => now
     Date.now = () => Math.floor(epoch + now)
