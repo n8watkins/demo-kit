@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { bundle } from '@remotion/bundler'
 import { renderMedia, selectComposition } from '@remotion/renderer'
-import { type CameraPlan, type Profile, planCamera } from '../camera/plan.ts'
+import { type CameraPlan, type Profile, planCamera, planWindow } from '../camera/plan.ts'
 import type { FocusEvent, TakeEvent, TakeLog } from '../types.ts'
 import { encode } from './encode.ts'
 import type { ClipProps } from './remotion/Clip.tsx'
@@ -80,7 +80,7 @@ export async function renderTake(takeDir: string, opts: RenderOptions): Promise<
   const results: RenderOutput[] = []
   try {
     for (const profile of opts.profiles) {
-      const plan = planCamera(log, profile, { fps })
+      const plan = profile.name === 'window' ? planWindow(log, { fps }) : planCamera(log, profile, { fps })
       writeFileSync(join(dir, `camera-${profile.name}.json`), `${JSON.stringify(plan, null, 1)}\n`)
       for (const w of plan.warnings) console.warn(`camera (${profile.name}): ${w}`)
       const inputProps = clipProps(log, plan, profile)

@@ -36,10 +36,18 @@ export interface Storyboard {
    * frame it at 0.8-1.0, so the whole window is in the shot. Text zoom (readability) is unaffected.
    */
   base?: [number, number]
+  /**
+   * Record on the page's clock, held still and moved one output frame at a time, with every frame captured: the page's animations are
+   * smooth however busy the machine is. Only for a page whose motion comes from timers and requestAnimationFrame.
+   */
+  stepped?: boolean
   /** Click ripple colour: the product's accent. */
   accent?: string
-  /** Cuts to render (default both). */
-  outputs?: Array<'desktop' | 'phone'>
+  /**
+   * Cuts to render (default desktop and phone). `window` is the whole viewport edge to edge with no camera, at viewport x scale
+   * pixels: for a page that is only an app's window.
+   */
+  outputs?: Array<'desktop' | 'phone' | 'window'>
   /** The unpacked extension to load, and the git ref its build must match. */
   extension?: {
     path: string

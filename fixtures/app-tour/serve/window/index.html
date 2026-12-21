@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  Only the app's window, filling the page: the web demo pack's canvas at the window's own size, with nothing
+  around it (storyboards/pulse-use.ts, storyboards/traybay-use.ts). The storyboard sets window.__app before
+  this page loads: { base, entry, look, background }. The background only shows behind the window's own
+  rounded corners, so it is the window's own color there.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>App window</title>
+    <style>
+      html, body { margin: 0; overflow: hidden; }
+      canvas { display: block; outline: none; cursor: none; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+    <script type="module">
+      const app = window.__app
+      document.documentElement.style.background = app.background
+      const canvas = document.getElementById('canvas')
+      canvas.width = innerWidth
+      canvas.height = innerHeight
+      canvas.style.width = `${innerWidth}px`
+      canvas.style.height = `${innerHeight}px`
+      try {
+        const m = await import(`${app.base}${app.entry}`)
+        // winit leaves its event loop with this exception on purpose.
+        try { await m.default() } catch (e) { if (!String(e).includes('Using exceptions for control flow')) throw e }
+        m.set_look(app.look)
+        window.__stageReady = true
+      } catch (e) {
+        window.__stageError = String(e)
+      }
+    </script>
+  </body>
+</html>

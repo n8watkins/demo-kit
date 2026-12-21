@@ -72,6 +72,38 @@ export const PHONE: Profile = {
 
 export const PROFILES: Record<string, Profile> = { desktop: DESKTOP, phone: PHONE }
 
+/** The cursor's height in the window cut, in CSS px of the window: a little over a desktop's own. */
+const WINDOW_CURSOR = 24
+
+/** The window cut: the take's whole viewport, edge to edge, at the pixels it was recorded in. For a take whose page is only an app's window. */
+export function windowProfile(log: Pick<TakeLog, 'viewport' | 'scale'>): Profile {
+  const { viewport: vp, scale } = log
+  return {
+    ...DESKTOP,
+    name: 'window',
+    width: vp.width * scale,
+    height: vp.height * scale,
+    base: [scale, scale],
+    cursorPx: WINDOW_CURSOR * scale,
+  }
+}
+
+/** The window cut's camera: none. Every frame is the whole viewport, so no edge ever shows anything else. */
+export function planWindow(log: Pick<TakeLog, 'viewport' | 'scale' | 'duration'>, opts: { fps?: number } = {}): CameraPlan {
+  const fps = opts.fps ?? 30
+  const framing: Framing = { cx: log.viewport.width / 2, cy: log.viewport.height / 2, s: log.scale }
+  return {
+    profile: 'window',
+    fps,
+    duration: log.duration,
+    viewport: log.viewport,
+    opening: framing,
+    moves: [],
+    samples: Array.from({ length: Math.max(1, Math.floor(log.duration * fps)) }, () => framing),
+    warnings: [],
+  }
+}
+
 export const RULES = {
   /** Text the clip relies on is at least this tall where it is shown. */
   minReadablePx: 14,
