@@ -8,6 +8,7 @@ import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Locator, Page } from 'playwright'
 import type { Box, FocusEvent, FocusKind, Point, TakeEvent } from '../types.ts'
+import { advanceClock, freezeClock } from './clock.ts'
 
 /** Something on the page: a Playwright locator, a CSS selector, a box or a point (CSS px). */
 export type Target = Locator | string | Box | Point
@@ -47,7 +48,7 @@ export interface TakeResult {
 
 type Stamped = TakeEvent & { at: number }
 
-const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 const easeInOutCubic = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2)
 
@@ -68,13 +69,18 @@ export class Take {
   private recording = false
   private pos: Point
   private stopScreencast: (() => Promise<void>) | null = null
+  /** A stepped take's clock (ms), and how many frames it has captured. */
+  private readonly stepped: boolean
+  private clock = 0
+  private captured = 0
 
-  constructor(page: Page, opts: { dir: string; scale: number; fps?: number; viewport: { width: number; height: number } }) {
+  constructor(page: Page, opts: { dir: string; scale: number; fps?: number; viewport: { width: number; height: number }; stepped?: boolean }) {
     this.page = page
     this.dir = opts.dir
     this.scale = opts.scale
     this.fps = opts.fps ?? 30
     this.viewport = opts.viewport
+    this.stepped = opts.stepped ?? false
     this.pos = { x: opts.viewport.width - 140, y: opts.viewport.height / 2 }
   }
 
@@ -83,8 +89,33 @@ export class Take {
     return { ...this.pos }
   }
 
+  private now(): number {
+    return this.stepped ? this.clock : Date.now()
+  }
+
+  /** Waits; in a stepped take, moves the page's clock on instead, capturing each output frame it passes. */
+  private async sleep(ms: number): Promise<void> {
+    if (!this.stepped) return sleep(ms)
+    let left = Math.round(ms)
+    while (left > 0) {
+      const due = Math.ceil(this.startAt + (this.captured * 1000) / this.fps)
+      const step = Math.min(left, Math.max(1, due - this.clock))
+      await advanceClock(this.page, step)
+      this.clock += step
+      left -= step
+      if (this.clock >= due) await this.capture()
+    }
+  }
+
+  private async capture(): Promise<void> {
+    if (!this.recording) return
+    const file = `frames/${String(this.captured++).padStart(6, '0')}.jpg`
+    await this.page.screenshot({ path: join(this.dir, file), type: 'jpeg', quality: 95 })
+    this.frames.push({ at: this.clock, file })
+  }
+
   private log(e: TakeEvent) {
-    if (this.recording) this.stamped.push({ ...e, at: Date.now() })
+    if (this.recording) this.stamped.push({ ...e, at: this.now() })
   }
 
   /** Starts the screencast. The cursor appears at `cursor` (default: the right margin). */
@@ -92,9 +123,18 @@ export class Take {
     if (opts.cursor) this.pos = { ...opts.cursor }
     await this.page.mouse.move(this.pos.x, this.pos.y)
     mkdirSync(join(this.dir, 'frames'), { recursive: true })
-    let n = 0
-    this.startAt = Date.now()
+    if (this.stepped) await freezeClock(this.page)
+    this.startAt = this.now()
     this.recording = true
+    if (this.stepped) await this.capture()
+    else await this.screencast()
+    this.log({ t: 0, type: 'pointer', style: 'arrow' })
+    this.log({ t: 0, type: 'cursor', ...this.pos })
+    await this.layout()
+  }
+
+  private async screencast(): Promise<void> {
+    let n = 0
     await this.page.screencast.start({
       size: { width: this.viewport.width * this.scale, height: this.viewport.height * this.scale },
       quality: 92,
@@ -107,9 +147,6 @@ export class Take {
       },
     })
     this.stopScreencast = () => this.page.screencast.stop()
-    this.log({ t: 0, type: 'pointer', style: 'arrow' })
-    this.log({ t: 0, type: 'cursor', ...this.pos })
-    await this.layout()
   }
 
   /** A target's box in CSS px. */
@@ -148,9 +185,9 @@ export class Take {
     const nx = -dy / dist
     const ny = dx / dist
     const sign = ny > 0 ? -1 : 1
-    const t0 = Date.now()
+    const t0 = this.now()
     for (;;) {
-      const stepStart = Date.now()
+      const stepStart = this.now()
       const u = Math.min(1, (stepStart - t0) / ms)
       const k = easeInOutCubic(u)
       const b = Math.sin(Math.PI * k) * bow * sign
@@ -160,7 +197,7 @@ export class Take {
       this.pos = { x, y }
       this.log(opts.rest ? { t: 0, type: 'cursor', x, y, rest: true } : { t: 0, type: 'cursor', x, y })
       if (u >= 1) break
-      await sleep(Math.max(0, 16 - (Date.now() - stepStart)))
+      await this.sleep(Math.max(0, 16 - (this.now() - stepStart)))
     }
   }
 
@@ -172,12 +209,12 @@ export class Take {
       await this.focus(name, opts.frame ?? box, { kind: 'action', emphasis: opts.emphasis })
     }
     await this.glide({ x: box.x + box.w / 2, y: box.y + box.h / 2 }, { ms: opts.ms })
-    await sleep(200)
+    await this.sleep(200)
     this.log({ t: 0, type: 'press', x: this.pos.x, y: this.pos.y, name })
     await this.page.mouse.down()
-    await sleep(70)
+    await this.sleep(70)
     await this.page.mouse.up()
-    await sleep(300)
+    await this.sleep(300)
   }
 
   /** Drags across an element's text to select it, with an I-beam cursor. Logs a `read` focus. */
@@ -203,7 +240,7 @@ export class Take {
     if (opts.focus !== false) {
       await this.focus(opts.name ?? 'selection', loc, { kind: 'read', fontPx: ends.fontPx, words: ends.words, hold: opts.hold })
     }
-    await sleep(150)
+    await this.sleep(150)
     await this.page.mouse.down()
     this.log({ t: 0, type: 'down', ...this.pos })
     const dist = Math.hypot(ends.end.x - ends.start.x, ends.end.y - ends.start.y)
@@ -211,7 +248,7 @@ export class Take {
     await this.page.mouse.up()
     this.log({ t: 0, type: 'up', ...this.pos })
     this.log({ t: 0, type: 'pointer', style: 'arrow' })
-    await sleep(200)
+    await this.sleep(200)
   }
 
   /** Logs a focus target: where the camera should look, and how. */
@@ -262,25 +299,25 @@ export class Take {
 
   /** Samples a target's box every `every` ms for `ms`, so the camera can follow it (a word being read). */
   async track(name: string, target: Target, ms: number, every = 100): Promise<void> {
-    const end = Date.now() + ms
-    while (Date.now() < end) {
-      const started = Date.now()
+    const end = this.now() + ms
+    while (this.now() < end) {
+      const started = this.now()
       // A short timeout: the tracked element may be gone (the reading finished).
       const box = await this.box(target, Math.max(50, every / 2)).catch(() => null)
       if (box && box.w > 0) this.log({ t: 0, type: 'track', name, box })
-      await sleep(Math.max(0, Math.min(every - (Date.now() - started), end - Date.now())))
+      await this.sleep(Math.max(0, Math.min(every - (this.now() - started), end - this.now())))
     }
   }
 
   /** Waits. */
   async wait(ms: number): Promise<void> {
-    await sleep(ms)
+    await this.sleep(ms)
   }
 
   /** Waits and logs a hold (the camera's minimum hold is checked against it). */
   async hold(ms: number, reason?: string): Promise<void> {
     this.log({ t: 0, type: 'hold', seconds: ms / 1000, reason })
-    await sleep(ms)
+    await this.sleep(ms)
   }
 
   /**
@@ -308,23 +345,23 @@ export class Take {
 
   /** Runs `fn` and cuts its stretch from the take (a page load, a model warm-up). */
   async cut<T>(fn: () => Promise<T>): Promise<T> {
-    const from = Date.now()
+    const from = this.now()
     try {
       return await fn()
     } finally {
-      this.cuts.push([from, Date.now()])
+      this.cuts.push([from, this.now()])
     }
   }
 
-  /** Logs the end: the camera pulls back to the opening framing and holds it, so the take runs on for that. */
-  async end(): Promise<void> {
+  /** Logs the end: the camera pulls back to the opening framing and holds it, so the take runs on for that (`ms`; shorter for a window cut, which has no camera). */
+  async end(ms = 2600): Promise<void> {
     this.log({ t: 0, type: 'end' })
-    await sleep(2600)
+    await this.sleep(ms)
   }
 
   /** Stops the screencast and returns the frames and events in take seconds, with cut stretches removed. */
   async stop(): Promise<TakeResult> {
-    const stopAt = Date.now()
+    const stopAt = this.now()
     this.recording = false
     await this.stopScreencast?.().catch(() => {})
     await Promise.all(this.writes)

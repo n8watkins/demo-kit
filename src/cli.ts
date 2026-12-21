@@ -1,7 +1,7 @@
 // demo-kit: record a storyboard, render a take, check a build, show usage.
 //
 //   demo-kit record <storyboard.ts> [--expect <repo>@<ref>] [--skip-preflight] [--headed] [--out <dir>]
-//   demo-kit render <take-dir> [--only desktop|phone] [--concurrency <n>]
+//   demo-kit render <take-dir> [--only desktop|phone|window] [--concurrency <n>]
 //   demo-kit plan <take-dir> [--strict]            camera plans and warnings, no render
 //   demo-kit preflight --ext <dir> --expect <repo>@<ref> [--forbid <word>]...
 //   demo-kit usage [--json]
@@ -11,7 +11,7 @@ import { statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { DESKTOP, PHONE, PROFILES, type Profile, planCamera } from './camera/plan.ts'
+import { DESKTOP, PHONE, PROFILES, type Profile, planCamera, windowProfile } from './camera/plan.ts'
 import { formatReport, parseExpect, passed, preflightFiles } from './preflight.ts'
 import { loadStoryboard, record } from './record/record.ts'
 import { readTake, renderTake } from './render/render.ts'
@@ -24,7 +24,7 @@ const TAKES = process.env.DEMO_KIT_TAKES ?? join(ROOT, 'takes')
 const HELP = `demo-kit: record polished product demo clips
 
   demo-kit record <storyboard.ts> [--expect <repo>@<ref>] [--skip-preflight] [--headed] [--out <dir>]
-  demo-kit render <take-dir> [--only desktop|phone] [--concurrency <n>]
+  demo-kit render <take-dir> [--only desktop|phone|window] [--concurrency <n>]
   demo-kit plan <take-dir> [--strict]
   demo-kit preflight --ext <dir> --expect <repo>@<ref> [--forbid <word>]...
   demo-kit usage [--json]
@@ -81,8 +81,8 @@ async function main(argv: string[]): Promise<number> {
       const storyboardOutputs = await outputsOf(log.storyboard)
       const names = values.only ? [values.only] : storyboardOutputs
       const profiles: Profile[] = names.map((n) => {
-        const p = PROFILES[n]
-        if (!p) throw new Error(`unknown cut ${n}: desktop or phone`)
+        const p = n === 'window' ? windowProfile(log) : PROFILES[n]
+        if (!p) throw new Error(`unknown cut ${n}: desktop, phone or window`)
         return p
       })
       const outputs = await renderTake(dir, { profiles, concurrency: values.concurrency ? Number(values.concurrency) : undefined })

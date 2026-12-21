@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import { type Expectation, expandHome, formatReport, passed, preflightBrowser, preflightFiles } from '../preflight.ts'
 import type { SetupContext, Storyboard } from '../storyboard.ts'
 import type { BuildReport, TakeLog } from '../types.ts'
+import { installSteppedClock } from './clock.ts'
 import { launch } from './launch.ts'
 import { Take } from './take.ts'
 
@@ -77,9 +78,10 @@ export async function record(file: string, opts: RecordOptions): Promise<RecordR
       extensionId: session.extensionId,
       resolve: resolvePath,
     }
+    if (sb.stepped) await installSteppedClock(session.page)
     await sb.setup?.(ctx)
     await session.page.evaluate(() => document.fonts.ready.then(() => true)).catch(() => true)
-    const take = new Take(session.page, { dir: takeDir, scale, fps: opts.fps ?? 30, viewport })
+    const take = new Take(session.page, { dir: takeDir, scale, fps: opts.fps ?? 30, viewport, stepped: sb.stepped })
     let result: Awaited<ReturnType<Take['stop']>>
     try {
       await sb.run(take, ctx)

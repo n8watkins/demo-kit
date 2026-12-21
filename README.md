@@ -41,7 +41,7 @@ Re-check this if that changes.
 | Command | What it does |
 | --- | --- |
 | `demo-kit record <storyboard.ts> [--expect <repo>@<ref>] [--skip-preflight] [--headed] [--out <dir>]` | Pre-flight, then records the take into `takes/<name>-<stamp>/` (`take.json` and `frames/`). |
-| `demo-kit render <take-dir> [--only desktop\|phone] [--concurrency <n>]` | Plans the camera for each cut, renders it and encodes the web files into `<take>/out/`. A re-render needs no re-take. |
+| `demo-kit render <take-dir> [--only desktop\|phone\|window] [--concurrency <n>]` | Plans the camera for each cut, renders it and encodes the web files into `<take>/out/`. A re-render needs no re-take. |
 | `demo-kit plan <take-dir> [--strict]` | Prints both camera plans and the planner's warnings, in a second: use it to tune a storyboard's timing. `--strict` exits 1 when the desktop plan warns. |
 | `demo-kit preflight --ext <dir> --expect <repo>@<ref> [--forbid <word>]...` | The build check on its own; exits 1 on a mismatch. |
 | `demo-kit usage [--json]` | A table of every take: record and render wall time, frames, clip length, file sizes, AI tokens. |
@@ -108,6 +108,12 @@ Replies must be genuine responses captured once from the real service.
 
 `storyboards/voicedock.draft.ts` is a fuller example, with the open questions for the VoiceDock pilot.
 
+### Stepped takes
+
+`stepped: true` records on the page's own clock, held still: the clock moves one output frame at a time and every frame is captured, so the page's animations are as smooth on a loaded machine as on an idle one.
+It is slower than real time, and only right for a page with nothing running outside its timers (no video, no network, no CSS animation).
+The page is loaded with the clock already installed: open it in `setup()` as usual.
+
 ## Pre-flight
 
 A take of an extension is refused unless the folder Chrome loads matches a git ref of its repo: the manifest's name, version and action title, every icon byte for byte, every file when the folder is tracked, and no forbidden old names.
@@ -143,6 +149,9 @@ It adds a few refinements found while building the test clip:
 - a cursor that is resting (or still) never pulls the camera; follow pans only move along the axis the subject left, and skip nudges under 30 px.
 
 The phone cut (390x760) is planned from the same take with its own ranges: it always fills the portrait frame and keeps text at 14 px or more on a 390 px screen.
+
+The window cut (`outputs: ['window']`) has no camera: it is the take's whole viewport, edge to edge, at the pixels it was recorded in (`viewport` x `scale`).
+Use it when the page is only an app's window, so the clip is the window and nothing else (`storyboards/pulse-use.ts`, `storyboards/traybay-use.ts`).
 
 `demo-kit plan <take>` prints the moves and warnings: a hold cut short by a press, a move that starts late because of a hold, a pull-back without room, the cursor out of frame.
 Fix the storyboard's waits until the desktop plan has no warnings.

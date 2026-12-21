@@ -9,12 +9,14 @@ import {
   PHONE,
   type Profile,
   planCamera,
+  planWindow,
   RULES,
   readScale,
   readScaleFor,
   snapEdges,
   toOutput,
   windowOf,
+  windowProfile,
 } from './plan.ts'
 
 const VIEWPORT = { width: 1280, height: 800 }
@@ -406,5 +408,25 @@ describe('phone cut (390x760)', () => {
     assert.ok(o.x > 0 && o.x < p.width && o.y > 0 && o.y < p.height)
     const before = plan.samples[Math.round((7.1 - RULES.settle) * plan.fps)]
     assert.ok(same(before, f))
+  })
+})
+
+describe('the window cut', () => {
+  const take = log([], 2, { viewport: { width: 380, height: 620 }, scale: 3 })
+
+  it('is the whole viewport at the pixels it was recorded in', () => {
+    const p = windowProfile(take)
+    assert.deepEqual([p.width, p.height], [1140, 1860])
+  })
+
+  it('never moves, and shows the viewport edge to edge in every frame', () => {
+    const p = windowProfile(take)
+    const plan = planWindow(take)
+    assert.equal(plan.samples.length, 60)
+    assert.deepEqual(plan.moves, [])
+    for (const f of plan.samples) {
+      assert.deepEqual(toOutput({ x: 0, y: 0 }, f, p), { x: 0, y: 0 })
+      assert.deepEqual(toOutput({ x: 380, y: 620 }, f, p), { x: 1140, y: 1860 })
+    }
   })
 })
