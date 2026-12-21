@@ -30,6 +30,12 @@ export interface Storyboard {
   colorScheme?: 'light' | 'dark'
   /** Px the desktop cut is shown at, for the readability zoom (default 640, a homepage card). */
   displayWidth?: number
+  /**
+   * The desktop cut's wide-framing zoom range, output px per CSS px (the profile's is 1.15-1.3). For a window taller than
+   * the frame's visible band, e.g. a 620 px panel on a card that crops 16:10 to 2:1: record a larger viewport and
+   * frame it at 0.8-1.0, so the whole window is in the shot. Text zoom (readability) is unaffected.
+   */
+  base?: [number, number]
   /** Click ripple colour: the product's accent. */
   accent?: string
   /** Cuts to render (default both). */

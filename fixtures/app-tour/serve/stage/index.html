@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  The stage for a desktop app's tour clip (storyboards/pulse.ts, storyboards/traybay.ts): the app's own
+  web demo pack (the real window, built from the app's source and published to demos.n8builds.dev)
+  beside a list of what it does. Pressing an item plays that scene in the window through the pack's own
+  set_scene(), as the feature list does on the app's build page. Written for demo-kit, not copied from
+  the site. The storyboard sets window.__tour before this page loads:
+    { name, base, entry, look, items: [{ id, title, detail }] }
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>App tour stage</title>
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      html, body { width: 100vw; height: 100vh; overflow: hidden; background: #060a16; }
+      :root { --f: 1; }
+      body {
+        font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+        color: #e2e8f0;
+        background:
+          radial-gradient(900px 560px at 28% 48%, rgb(34 211 238 / 0.10), transparent 70%),
+          radial-gradient(700px 500px at 86% 90%, rgb(59 130 246 / 0.09), transparent 70%),
+          #060a16;
+      }
+      main { position: absolute; inset: 0; }
+      /* The window: where the app's own size says, centred in its column, as it would sit on a desktop. */
+      .slot { position: absolute; left: 0; top: 0; width: 42%; height: 100%; display: flex; align-items: flex-start; justify-content: center; }
+      .win {
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.10), 0 30px 70px rgb(0 0 0 / 0.55), 0 0 90px rgb(34 211 238 / 0.10);
+        line-height: 0;
+      }
+      canvas { display: block; outline: none; min-width: 0 !important; min-height: 0 !important; max-width: none !important; max-height: none !important; }
+      ul { position: absolute; left: 48%; top: 0; width: 44%; height: 100%; list-style: none; padding: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(8px * var(--f)); }
+      button {
+        all: unset;
+        box-sizing: border-box;
+        display: block;
+        width: 100%;
+        cursor: pointer;
+        padding: calc(11px * var(--f)) calc(20px * var(--f)) calc(11px * var(--f)) calc(22px * var(--f));
+        border-radius: calc(14px * var(--f));
+        border: 1px solid rgb(255 255 255 / 0.06);
+        border-left: 4px solid transparent;
+        background: rgb(255 255 255 / 0.02);
+        transition: background-color 250ms, border-color 250ms;
+      }
+      button:hover { background: rgb(255 255 255 / 0.05); }
+      button[aria-pressed='true'] { background: rgb(34 211 238 / 0.10); border-color: rgb(34 211 238 / 0.30); border-left-color: rgb(34 211 238); }
+      .t { display: block; font-size: calc(24px * var(--f)); font-weight: 700; line-height: 1.2; color: #f8fafc; }
+      .d { display: block; margin-top: 3px; font-size: calc(17px * var(--f)); line-height: 1.3; color: #94a3b8; }
+      button[aria-pressed='true'] .d { color: #cbd5e1; }
+      .note { position: absolute; left: 0; width: 42%; bottom: 3.5%; text-align: center; font-size: calc(15px * var(--f)); color: #64748b; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="slot"><div class="win" id="win"></div></div>
+      <ul id="list"></ul>
+      <p class="note">The real window, running on sample data</p>
+    </main>
+    <script type="module">
+      const tour = window.__tour
+      document.documentElement.style.setProperty('--f', String(tour.f ?? 1))
+      const win = document.getElementById('win')
+      const canvas = document.createElement('canvas')
+      canvas.id = 'canvas'
+      canvas.width = tour.width
+      canvas.height = tour.height
+      canvas.style.width = `${tour.width}px`
+      canvas.style.height = `${tour.height}px`
+      win.appendChild(canvas)
+      // The window's top stays put whatever size a scene gives it, level with where the tallest one would sit centred.
+      document.querySelector('.slot').style.paddingTop = `${(innerHeight - tour.height) / 2}px`
+
+      const list = document.getElementById('list')
+      const buttons = new Map()
+      for (const item of tour.items) {
+        const li = document.createElement('li')
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.dataset.scene = item.id
+        b.setAttribute('aria-pressed', 'false')
+        b.innerHTML = `<span class="t"></span><span class="d"></span>`
+        b.querySelector('.t').textContent = item.title
+        b.querySelector('.d').textContent = item.detail
+        li.appendChild(b)
+        list.appendChild(li)
+        buttons.set(item.id, b)
+      }
+      const show = (id) => buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === id)))
+      window.__scene = (id) => { window.__demo.set_scene(id); show(id) }
+      // A tour with a long line in its list gives the list more of the page.
+      if (tour.wideList) { list.style.left = '45.5%'; list.style.width = '52%' }
+      list.addEventListener('click', (e) => {
+        const b = e.target.closest('button')
+        if (b) window.__scene(b.dataset.scene)
+      })
+
+      try {
+        const m = await import(`${tour.base}${tour.entry}`)
+        window.__demo = m
+        try { await m.default() } catch (e) { if (!String(e).includes('Using exceptions for control flow')) throw e }
+        m.set_look(tour.look)
+        show(tour.items[0].id)
+        window.__stageReady = true
+      } catch (e) {
+        window.__stageError = String(e)
+      }
+    </script>
+  </body>
+</html>

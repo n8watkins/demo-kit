@@ -362,7 +362,7 @@ function trackAt(tracks: TrackEvent[], t: number): Point | null {
 export function planCamera(log: TakeLog, profile: Profile, opts: { fps?: number } = {}): CameraPlan {
   const fps = opts.fps ?? 30
   const vp = log.viewport
-  const p = profile
+  const p = log.base && profile.name === 'desktop' ? { ...profile, base: log.base } : profile
   const display = p.displayWidth ?? log.displayWidth
   const T = log.duration
   const warnings: string[] = []
