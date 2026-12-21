@@ -16,7 +16,8 @@ Fixtures: fixtures/app-tour/serve/window/index.html (the canvas alone), the pack
 | 7  | the WSL (Linux) row                                     | its limits and the coding agents running inside      |
 | 8  | "Drive D: almost full" in the title row                 | the problem, in words                                |
 | 9  | "Open Drives"                                           | the Drives card, D: in orange                        |
-| 10 | the Drive tile                                          | the card closes: the panel as it opened              |
+| 10 | drive D: in the card                                    | the graph and speeds switch to D:                    |
+| 11 | the Drive tile                                          | the card closes: the panel as it opened              |
 
 Camera: none. The window stays 380x620 through all of it (the take checks).
 */
@@ -35,22 +36,23 @@ export default appUse({
     await take.wait(900)
     await click('Memory tile', { x: 322, y: 88 }, { card: 'memory' })
     await take.wait(1200)
-    await click('24 hours', { x: 163, y: 197 }, { card: 'memory' })
+    await click('24 hours', { x: 185, y: 203 }, { card: 'memory' })
     await take.wait(1500)
     await click('Memory tile, close', { x: 322, y: 88 }, { card: '' })
     await take.wait(100)
-    await click('Top apps by processor', { x: 327, y: 190 })
+    await click('Top apps by processor', { x: 354, y: 196 })
     await take.wait(1200)
-    await click('Top apps by memory', { x: 252, y: 190 })
+    await click('Top apps by memory', { x: 274, y: 196 })
     await take.wait(200)
-    await click('WSL row', { x: 166, y: 226 }, { card: 'wsl' })
-    take.poster()
+    await click('WSL row', { x: 240, y: 219 }, { card: 'wsl' })
     await take.wait(2200)
-    await click('alert', { x: 172, y: 24 }, { alerts: 'true' })
+    await click('alert', { x: 226, y: 29 }, { alerts: 'true' })
     await take.wait(1200)
-    await click('Open Drives', { x: 310, y: 107 }, { card: 'drives', alerts: 'false' })
-    await take.wait(1900)
-    await click('Drive tile, close', { x: 214, y: 508 }, { card: '' })
+    await click('Open Drives', { x: 326, y: 112 }, { card: 'drives', alerts: 'false' })
+    await take.wait(1000)
+    await click('drive D:', { x: 172, y: 465 }, { card: 'drives' })
+    await take.wait(1400)
+    await click('Drive tile, close', { x: 222, y: 524 }, { card: '' })
     await take.wait(200)
   },
 })

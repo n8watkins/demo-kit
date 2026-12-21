@@ -1,7 +1,7 @@
 /*
 Clip: Traybay - someone finds the app that is using too much memory and stops it
 Where it plays: n8builds.dev, the Traybay card. The frame is the app's window and nothing else.
-Length: about 22 s   Loop: yes (the app is started again, so it ends on the hub it opens on)
+Length: about 20 s   Loop: yes (the app is started again, so it ends on the hub it opens on)
 Build: Traybay's web demo pack as published at demos.n8builds.dev/traybay/latest.json (the real window built from
   n8watkins/traybay with Slint), checked against the sha256 in latest.json; dark look
 Fixtures: fixtures/app-tour/serve/window/index.html (the canvas alone), the pack   Seed: none (the pack's own four sample apps)
@@ -35,14 +35,13 @@ export default appUse({
     await take.wait(1200)
     await click('Lead Scraper row', { x: 178, y: 119 }, { view: 'panel' })
     await take.wait(1300)
-    await click('Stop', { x: 248, y: 165 }, { view: 'panel' })
+    await click('Stop', { x: 259, y: 171 }, { view: 'panel' })
     await take.wait(2500)
-    take.poster()
-    await click('Start', { x: 330, y: 156 }, { view: 'panel' })
+    await click('Start', { x: 350, y: 162 }, { view: 'panel' })
     await take.wait(2100)
     await click('History', { x: 54, y: 381 }, { view: 'history' })
     await take.wait(1400)
-    await click('7 days', { x: 328, y: 68 }, { view: 'history' })
+    await click('7 days', { x: 344, y: 75 }, { view: 'history' })
     await take.wait(1600)
     await click('Done', { x: 236, y: 380 }, { view: 'panel' })
     await take.wait(300)

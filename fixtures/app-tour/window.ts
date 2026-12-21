@@ -104,6 +104,8 @@ export function appUse(a: AppUse): Storyboard {
 
     async run(take, { page }) {
       await take.start({ cursor: a.home })
+      // The poster is the opening frame, so the page does not jump when the clip starts over it.
+      take.poster()
       await a.use({
         take,
         async click(name, at, want) {
