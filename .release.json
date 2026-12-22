@@ -1,6 +1,11 @@
 {
   "versionFiles": [],
-  "workflows": "package",
   "repository": "n8watkins/demo-kit",
-  "visibility": "public"
+  "visibility": "public",
+  "level": "release",
+  "branchRules": true,
+  "dependabot": {
+    "ignoreMajors": ["@types/node"],
+    "allowMajors": ["typescript"]
+  }
 }
