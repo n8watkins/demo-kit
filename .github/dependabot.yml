@@ -16,6 +16,12 @@
 #    major) lets a bad release be pulled before it reaches the repo. These
 #    entries ignore the kit, which the first ones update.
 #
+# Major updates of @types/node are ignored, because the repo can't take them
+# yet. Minor and patch updates still arrive, and an ignore applies to
+# security updates of that package too. To take a package's majors again, take
+# it out of "ignoreMajors" in .release.json "dependabot" and rerun
+# npx release-kit apply .
+#
 # Security updates use neither allow nor groups here, so Dependabot opens one for
 # any vulnerable dependency, direct or transitive, as soon as an alert appears
 # (no cooldown). Don't add an allow list: Dependabot applies it to security
@@ -43,7 +49,6 @@ updates:
       interval: weekly
     ignore:
       - dependency-name: release-kit
-      # engines.node is >=24, so @types/node stays on 24.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     cooldown:

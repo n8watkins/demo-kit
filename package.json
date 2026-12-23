@@ -32,7 +32,7 @@
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "playwright": "1.66.1",
-    "release-kit": "github:n8watkins/release-kit#v2.12.1",
+    "release-kit": "github:n8watkins/release-kit#v3.0.1",
     "typescript": "7.1.2"
   },
   "allowScripts": {
