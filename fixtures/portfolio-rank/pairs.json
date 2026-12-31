@@ -1,0 +1,39 @@
+[
+  {
+    "a": {
+      "name": "Terry",
+      "url": "https://terryhu.cn/",
+      "elo": 1200,
+      "votes": 0,
+      "shot": "/shots/f63652c3ae553036?v=tq85nc",
+      "liked": false
+    },
+    "b": {
+      "name": "Muiz Musa",
+      "url": "https://muizmusa.github.io/",
+      "elo": 1200,
+      "votes": 0,
+      "shot": "/shots/d5d6a7b978f93ad8?v=tq2moj",
+      "liked": false
+    }
+  },
+  {
+    "a": {
+      "name": "Juan Miguel Chica",
+      "url": "https://juanchica-rgb.github.io/",
+      "elo": 1200,
+      "votes": 0,
+      "shot": "/shots/48c154e76e98e95c?v=tq6azh",
+      "liked": false
+    },
+    "b": {
+      "name": "Shafiuzzaman",
+      "url": "https://shafisma.me",
+      "tagline": "Full Stack Developer | UI/UX",
+      "elo": 1200,
+      "votes": 0,
+      "shot": "/shots/15c862659180174c?v=tpexqe",
+      "liked": false
+    }
+  }
+]
